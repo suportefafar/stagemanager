@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_20_215600) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -46,10 +46,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_20_215600) do
     t.datetime "created_at", null: false
     t.boolean "loop", default: false, null: false
     t.string "media_type"
+    t.bigint "next_media_asset_id"
     t.integer "position", default: 0
     t.bigint "room_id", null: false
     t.string "title"
     t.datetime "updated_at", null: false
+    t.index ["next_media_asset_id"], name: "index_media_assets_on_next_media_asset_id"
     t.index ["room_id"], name: "index_media_assets_on_room_id"
   end
 
@@ -63,10 +65,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_20_215600) do
 
   create_table "rooms", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.boolean "video_stopped", default: false, null: false
     t.bigint "current_audio_id"
     t.integer "current_slide"
     t.string "message"
     t.string "passcode"
+    t.string "playback_token"
     t.integer "timer_duration"
     t.integer "timer_remaining"
     t.string "timer_status"
@@ -76,6 +80,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_20_215600) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "media_assets", "media_assets", column: "next_media_asset_id", on_delete: :nullify
   add_foreign_key "media_assets", "rooms"
   add_foreign_key "presentations", "rooms"
 end

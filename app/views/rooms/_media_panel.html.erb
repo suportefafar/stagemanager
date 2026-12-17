@@ -126,6 +126,10 @@
                   data: { inline_edit_target: "input", action: "blur->inline-edit#submit keydown->inline-edit#keydown" } %>
             <% end %>
 
+            <% if asset.video? %>
+              <%= render "rooms/next_media_selector", room: room, asset: asset %>
+            <% end %>
+
             <div class="media-item-actions">
               <% if asset.video? %>
                 <%= button_to asset.loop? ? "Repetindo" : "Repetir",
@@ -139,7 +143,7 @@
                   update_slide_room_path(room.passcode, action_type: "goto", slide_number: index + 1),
                   method: :patch,
                   class: "btn btn-sm #{index + 1 == room.current_slide ? 'btn-brand' : 'btn-outline-primary'}",
-                  disabled: index + 1 == room.current_slide %>
+                  disabled: index + 1 == room.current_slide && !(asset.video? && room.video_stopped?) %>
               <%= button_to room_media_asset_path(room.passcode, asset),
                   method: :delete,
                   class: "btn btn-sm btn-icon btn-outline-danger",
@@ -191,6 +195,8 @@
                   data: { inline_edit_target: "input", action: "blur->inline-edit#submit keydown->inline-edit#keydown" } %>
             <% end %>
 
+            <%= render "rooms/next_media_selector", room: room, asset: asset %>
+
             <div class="media-item-actions">
               <%= button_to asset.loop? ? "Repetindo" : "Repetir",
                   room_media_asset_path(room.passcode, asset),
@@ -202,16 +208,10 @@
               <% if room.current_audio_id == asset.id %>
                 <%= button_to "Parar", update_audio_room_path(room.passcode, action_type: "stop"), method: :patch, class: "btn btn-sm btn-outline-danger" %>
               <% else %>
-                <%
-                  confirm_message = if room.video_playing?
-                    "Há um vídeo em reprodução. O áudio pode se sobrepor ao som do vídeo. Continuar?"
-                  end
-                %>
                 <%= button_to "Reproduzir",
                     update_audio_room_path(room.passcode, action_type: "play", audio_id: asset.id),
                     method: :patch,
-                    class: "btn btn-sm btn-outline-primary",
-                    data: confirm_message ? { turbo_confirm: confirm_message } : {} %>
+                    class: "btn btn-sm btn-outline-primary" %>
               <% end %>
 
               <%= button_to room_media_asset_path(room.passcode, asset),

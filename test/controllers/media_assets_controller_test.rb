@@ -175,4 +175,23 @@ class MediaAssetsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
   end
+  test "configuring a next item disables repetition and rejects another room" do
+    post room_media_assets_url(@room.passcode), params: { media_asset: { files: [
+      fixture_file_upload("test_audio.wav", "audio/wav"), fixture_file_upload("test_image.png", "image/png")
+    ] } }
+    audio = @room.media_assets.audios.order(:id).last
+    image = @room.media_assets.slides.order(:id).last
+    patch room_media_asset_url(@room.passcode, audio), params: { media_asset: { next_media_asset_id: image.id } }
+    assert_equal image.id, audio.reload.next_media_asset_id
+    assert_not audio.loop?
+
+    patch room_media_asset_url(@room.passcode, audio), params: { media_asset: { next_media_asset_id: -1 } }
+    assert_response :unprocessable_entity
+    assert_equal image.id, audio.reload.next_media_asset_id
+
+    patch room_media_asset_url(@room.passcode, audio), params: { media_asset: { loop: true } }
+    assert_nil audio.reload.next_media_asset_id
+    assert audio.loop?
+  end
+
 end

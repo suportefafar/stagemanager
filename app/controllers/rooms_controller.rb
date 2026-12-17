@@ -103,6 +103,10 @@ class RoomsController < ApplicationController
     end
 
     @room.reload
+    if @room.current_media_asset&.video?
+      @room.update!(current_audio_id: nil, video_stopped: false, playback_token: SecureRandom.uuid)
+      broadcast_audio_update
+    end
     broadcast_presentation_update
 
     respond_to do |format|
@@ -118,7 +122,9 @@ class RoomsController < ApplicationController
   def update_audio
     case params[:action_type]
     when "play"
-      @room.update(current_audio_id: params[:audio_id])
+      audio = @room.media_assets.audios.find(params[:audio_id])
+      @room.update!(current_audio_id: audio.id, video_stopped: true, playback_token: SecureRandom.uuid)
+      broadcast_presentation_update
     when "stop"
       @room.update(current_audio_id: nil)
     end
@@ -134,6 +140,36 @@ class RoomsController < ApplicationController
       end
       format.html { redirect_to media_room_path(@room.passcode) }
     end
+  end
+
+  def media_finished
+    changed = false
+    @room.with_lock do
+      source = @room.media_assets.find_by(id: params[:media_asset_id])
+      active = source && params[:playback_token].to_s == @room.playback_token.to_s && !source.loop? &&
+        ((source.media_type == "audio" && @room.current_audio_id == source.id) ||
+         (source.media_type == "video" && !@room.video_stopped? && @room.current_media_asset&.id == source.id))
+      target = source&.next_media_asset if active
+      if target && target.room_id == @room.id
+        if target.media_type == "audio"
+          @room.update!(current_audio_id: target.id, video_stopped: true, playback_token: SecureRandom.uuid)
+        elsif %w[image video].include?(target.media_type)
+          slide = @room.media_assets.slides.pluck(:id).index(target.id)
+          if slide
+            @room.update!(current_slide: slide + 1, current_audio_id: nil, video_stopped: false, playback_token: SecureRandom.uuid)
+          end
+        end
+        changed = true
+      end
+    end
+    if changed
+      broadcast_presentation_update
+      broadcast_audio_update
+      Turbo::StreamsChannel.broadcast_replace_to(
+        "room_#{@room.id}_media", target: "media_panel", partial: "rooms/media_panel", locals: { room: @room }
+      )
+    end
+    head :no_content
   end
 
   private

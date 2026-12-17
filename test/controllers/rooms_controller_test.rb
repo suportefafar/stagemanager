@@ -283,6 +283,27 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_equal audio.id, @room.current_audio_id
   end
 
+  test "playing audio stops video and replacing audio selects the new track" do
+    @room.update!(current_audio_id: media_assets(:audio_one).id, video_stopped: false)
+    patch update_audio_room_url(@room.passcode), params: { action_type: "play", audio_id: media_assets(:audio_two).id }
+    @room.reload
+    assert @room.video_stopped?
+    assert_equal media_assets(:audio_two).id, @room.current_audio_id
+
+    patch update_audio_room_url(@room.passcode), params: { action_type: "stop" }
+    assert @room.reload.video_stopped?
+  end
+
+  test "selecting a video stops audio and starts video" do
+    video = media_assets(:video_one)
+    video.file.attach(io: File.open(file_fixture("test_image.png")), filename: "video.mp4", content_type: "video/mp4")
+    @room.update!(current_audio_id: media_assets(:audio_one).id, video_stopped: true)
+    patch update_slide_room_url(@room.passcode), params: { action_type: "goto", slide_number: 3 }
+    @room.reload
+    assert_nil @room.current_audio_id
+    assert_not @room.video_stopped?
+  end
+
   test "update_audio stop clears current_audio_id" do
     audio = media_assets(:audio_one)
     @room.update!(current_audio_id: audio.id)
@@ -297,4 +318,24 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
       headers: { "Accept" => "text/html" }
     assert_redirected_to media_room_path(@room.passcode)
   end
+  test "finished audio displays its configured image only once" do
+    post room_media_assets_url(@room.passcode), params: { media_asset: { files: [
+      fixture_file_upload("test_audio.wav", "audio/wav"), fixture_file_upload("test_image.png", "image/png")
+    ] } }
+    audio = @room.media_assets.audios.order(:id).last
+    image = @room.media_assets.slides.order(:id).last
+    audio.update!(next_media_asset: image, loop: false)
+    @room.update!(current_audio_id: audio.id, playback_token: "original")
+
+    post media_finished_room_url(@room.passcode), params: { media_asset_id: audio.id, playback_token: "original" }
+    assert_response :no_content
+    assert_nil @room.reload.current_audio_id
+    assert_equal image.id, @room.current_media_asset.id
+    assert_not_equal "original", @room.playback_token
+
+    @room.update!(current_audio_id: audio.id, playback_token: "new-playback")
+    post media_finished_room_url(@room.passcode), params: { media_asset_id: audio.id, playback_token: "original" }
+    assert_equal audio.id, @room.reload.current_audio_id
+  end
+
 end

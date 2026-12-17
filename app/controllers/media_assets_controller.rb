@@ -17,13 +17,20 @@ class MediaAssetsController < ApplicationController
 
   def update
     asset = @room.media_assets.find(params[:id])
-    update_params = params.require(:media_asset).permit(:title, :loop)
-    asset.update(update_params)
+    update_params = params.require(:media_asset).permit(:title, :loop, :next_media_asset_id)
+    if update_params.key?(:next_media_asset_id) && update_params[:next_media_asset_id].present?
+      update_params[:loop] = false
+    elsif ActiveModel::Type::Boolean.new.cast(update_params[:loop])
+      update_params[:next_media_asset_id] = nil
+    end
+    unless asset.update(update_params)
+      return head :unprocessable_entity
+    end
 
-    if asset.slide? && @room.current_media_asset&.id == asset.id
+    if asset.saved_change_to_loop? && asset.slide? && @room.current_media_asset&.id == asset.id
       broadcast_presentation_update
     end
-    if asset.audio? && @room.current_audio_id == asset.id
+    if asset.saved_change_to_loop? && asset.audio? && @room.current_audio_id == asset.id
       broadcast_audio_update
     end
 

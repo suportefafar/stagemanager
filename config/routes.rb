@@ -13,6 +13,7 @@ Rails.application.routes.draw do
       patch :update_message
       patch :update_slide
       patch :update_audio
+      post :media_finished
     end
     resources :media_assets, only: [ :create, :update, :destroy ]
     resources :presentations, only: [ :create, :destroy ]

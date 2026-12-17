@@ -26,21 +26,21 @@ StageManager is a real-time web application designed to manage live events, pres
 
 ## 💻 Local Development Setup
 
-StageManager is designed to run within the larger `services-infra` Docker Compose environment.
+StageManager runs in the Olympus Docker Compose environment, with its checkout directly under `fafar/`, beside `olympus/`.
 
 ### Prerequisites
 * Docker & Docker Compose
-* Configured `services-infra` workspace
+* Configured FAFAR workspace with `olympus/`
 
 ### Running the Application
-1. Ensure your PostgreSQL database container (`postgres-db`) is running in your `services-infra` environment.
-2. The `stagemanager` service is configured with the `donotstart` profile in `compose.dev.yaml`. Start it explicitly:
+1. Ensure your PostgreSQL database container (`postgres-db`) is running in Olympus.
+2. From the StageManager checkout, start the development service:
    ```bash
-   docker compose --profile donotstart up stagemanager
+   ../olympus/olymctl dev up stagemanager --no-pull
    ```
 3. Run database migrations:
    ```bash
-   docker compose exec stagemanager bin/rails db:prepare
+   docker exec olympus-stagemanager-1 bin/rails db:prepare
    ```
 4. Access the application locally via the reverse proxy at `http://stagemanager.farmacia.local` (ensure your `/etc/hosts` file is configured properly) or `http://localhost:8004`.
 

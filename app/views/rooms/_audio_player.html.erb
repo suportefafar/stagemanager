@@ -1,6 +1,6 @@
 <div id="audio_player">
   <% audio_asset = room.current_audio %>
   <% if audio_asset&.file&.attached? && audio_asset&.audio? %>
-    <audio src="<%= url_for(audio_asset.file) %>" autoplay <%= 'loop' if audio_asset.loop? %>></audio>
+    <audio data-controller="media-finished" data-action="ended->media-finished#finished" data-media-finished-token-value="<%= room.playback_token %>" data-media-finished-url-value="<%= media_finished_room_path(room.passcode) %>" data-media-finished-id-value="<%= audio_asset.id %>" src="<%= url_for(audio_asset.file) %>" autoplay <%= 'loop' if audio_asset.loop? %>></audio>
   <% end %>
 </div>
