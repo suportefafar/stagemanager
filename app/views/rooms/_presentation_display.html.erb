@@ -5,7 +5,7 @@
       <%= image_tag url_for(current_asset.file),
           alt: current_asset.title.presence || "Slide #{room.current_slide}" %>
     <% elsif current_asset.video? && !room.video_stopped? %>
-      <video data-controller="media-finished" data-action="ended->media-finished#finished" data-media-finished-token-value="<%= room.playback_token %>" data-media-finished-url-value="<%= media_finished_room_path(room.passcode) %>" data-media-finished-id-value="<%= current_asset.id %>" src="<%= url_for(current_asset.file) %>" autoplay <%= 'loop' if current_asset.loop? %>
+      <video data-playback-media data-playback-title="<%= current_asset.title.presence || current_asset.file.filename %>" data-playback-id="<%= current_asset.id %>" data-playback-token="<%= room.playback_token %>" data-controller="media-finished" data-action="ended->media-finished#finished" data-media-finished-token-value="<%= room.playback_token %>" data-media-finished-url-value="<%= media_finished_room_path(room.passcode) %>" data-media-finished-id-value="<%= current_asset.id %>" src="<%= rails_storage_proxy_path(current_asset.file) %>" autoplay <%= 'loop' if current_asset.loop? %>
         aria-label="Vídeo <%= current_asset.title.presence || room.current_slide %>"></video>
     <% end %>
   <% else %>

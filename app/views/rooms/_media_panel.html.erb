@@ -33,7 +33,7 @@
           <% if current_asset&.file&.attached? && current_asset.image? %>
             <%= image_tag url_for(current_asset.file), alt: current_asset.title.presence || "Prévia do slide #{room.current_slide}" %>
           <% elsif current_asset&.file&.attached? && current_asset.video? %>
-            <video src="<%= url_for(current_asset.file) %>" muted autoplay <%= "loop" if current_asset.loop? %> aria-label="Prévia do vídeo <%= current_asset.title.presence || room.current_slide %>"></video>
+            <video src="<%= rails_storage_proxy_path(current_asset.file) %>" muted preload="metadata" aria-label="Prévia do vídeo <%= current_asset.title.presence || room.current_slide %>"></video>
           <% else %>
             <div class="media-preview-empty">
               <%= fafar_icon "monitor" %>
@@ -51,19 +51,6 @@
         </div>
       <% end %>
 
-      <% if room.current_audio %>
-        <div class="feedback feedback-success mt-3" role="status">
-          <%= fafar_icon "check", class_name: "mt-1" %>
-          <div class="min-w-0">
-            <strong class="d-block">Áudio em reprodução</strong>
-            <span class="small"><%= room.current_audio.title.presence || room.current_audio.file.filename %></span>
-          </div>
-          <%= button_to "Parar áudio",
-              update_audio_room_path(room.passcode, action_type: "stop"),
-              method: :patch,
-              class: "btn btn-sm btn-outline-dark ms-auto" %>
-        </div>
-      <% end %>
     </section>
 
     <aside class="upload-zone" aria-labelledby="upload-title">

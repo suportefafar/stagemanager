@@ -1,4 +1,5 @@
 <%= turbo_stream_from "room_#{@room.id}_presentation" %>
+<div data-controller="playback-display" data-playback-display-room-value="<%= @room.passcode %>"></div>
 
 <% content_for :title, "Apresentação · #{@room.passcode} · StageManager" %>
 <% content_for :body_class, "presentation-display-page" %>

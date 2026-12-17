@@ -172,6 +172,20 @@ class RoomsController < ApplicationController
     head :no_content
   end
 
+  def stop_media
+    @room.with_lock do
+      if params[:playback_token].present? && params[:playback_token] == @room.playback_token
+        @room.update!(current_audio_id: nil, video_stopped: true, playback_token: SecureRandom.uuid)
+        broadcast_audio_update
+        broadcast_presentation_update
+        Turbo::StreamsChannel.broadcast_replace_to(
+          "room_#{@room.id}_media", target: "media_panel", partial: "rooms/media_panel", locals: { room: @room }
+        )
+      end
+    end
+    head :no_content
+  end
+
   private
 
   def set_room

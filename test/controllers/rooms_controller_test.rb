@@ -65,6 +65,18 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#media_panel"
     assert_select "#manager_controls", count: 0
+    assert_select "[data-controller='playback-controls']", count: 1
+  end
+
+  test "stop media ignores stale playback tokens and stops the current playback" do
+    audio = media_assets(:audio_one)
+    @room.update!(current_audio_id: audio.id, playback_token: "current")
+    patch stop_media_room_url(@room.passcode), params: { playback_token: "old" }
+    assert_equal audio.id, @room.reload.current_audio_id
+    patch stop_media_room_url(@room.passcode), params: { playback_token: "current" }
+    assert_nil @room.reload.current_audio_id
+    assert @room.video_stopped?
+    assert_not_equal "current", @room.playback_token
   end
 
   test "media manager marks media navigation as active" do
@@ -95,6 +107,22 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
   test "should get presentation" do
     get presentation_room_url(@room.passcode)
     assert_response :success
+  end
+
+  test "audio remains available for range requests after the service URL expiry" do
+    audio = media_assets(:audio_one)
+    audio.file.attach(io: File.open(file_fixture("test_audio.wav")), filename: "test_audio.wav", content_type: "audio/wav")
+    @room.update!(current_audio_id: audio.id)
+
+    get presentation_room_url(@room.passcode)
+    url = css_select("#audio_player audio").first["src"]
+    assert_includes url, "/rails/active_storage/blobs/proxy/"
+
+    travel 21.minutes do
+      get url, headers: { "Range" => "bytes=0-9" }
+      assert_response :partial_content
+      assert_equal File.binread(file_fixture("test_audio.wav"), 10), response.body
+    end
   end
 
   test "presentation shows no-active message when no slides" do
@@ -337,5 +365,4 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
     post media_finished_room_url(@room.passcode), params: { media_asset_id: audio.id, playback_token: "original" }
     assert_equal audio.id, @room.reload.current_audio_id
   end
-
 end
