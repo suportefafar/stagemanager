@@ -1,0 +1,23 @@
+<% items = room.queue_items.includes(media_asset: { file_attachment: :blob }).to_a %>
+<section class="panel shadow-none mb-4" aria-labelledby="queue-title">
+  <header class="panel-header d-flex align-items-center justify-content-between gap-2">
+    <div><p class="eyebrow mb-1">Reprodução sequencial</p><h3 class="h6 mb-0" id="queue-title">Fila de mídias</h3></div>
+    <span class="counter"><%= items.size %></span>
+  </header>
+  <p class="small text-body-secondary px-3 pt-3 mb-0">A próxima mídia será exibida quando o áudio ou vídeo atual terminar. Uma imagem deve ser o último item da fila.</p>
+  <ol class="media-list">
+    <% items.each_with_index do |item, index| %>
+      <% asset = item.media_asset %>
+      <li class="media-item">
+        <span class="media-position"><%= index + 1 %></span>
+        <span class="media-item-copy"><strong class="media-item-title"><%= asset.title.presence || asset.file.filename %></strong><span class="media-item-type"><%= { "image" => "Imagem", "video" => "Vídeo", "audio" => "Áudio" }[asset.media_type] %></span></span>
+        <div class="media-item-actions">
+          <%= button_to "↑", move_room_queue_item_path(room.passcode, item), method: :patch, params: { direction: "up" }, class: "btn btn-sm btn-outline-dark", disabled: index.zero? || asset.media_type == "image", title: "Subir", aria: { label: "Subir #{asset.title.presence || asset.file.filename}" }, data: { turbo: false } %>
+          <%= button_to "↓", move_room_queue_item_path(room.passcode, item), method: :patch, params: { direction: "down" }, class: "btn btn-sm btn-outline-dark", disabled: index == items.size - 1 || items[index + 1].media_asset.media_type == "image", title: "Descer", aria: { label: "Descer #{asset.title.presence || asset.file.filename}" }, data: { turbo: false } %>
+          <%= button_to room_queue_item_path(room.passcode, item), method: :delete, class: "btn btn-sm btn-icon btn-outline-danger", title: "Remover da fila", aria: { label: "Remover #{asset.title.presence || asset.file.filename} da fila" }, data: { turbo: false } do %><%= fafar_icon "trash" %><% end %>
+        </div>
+      </li>
+    <% end %>
+    <% if items.empty? %><li class="media-preview-empty py-4 text-body-secondary"><span class="small">A fila está vazia.</span></li><% end %>
+  </ol>
+</section>

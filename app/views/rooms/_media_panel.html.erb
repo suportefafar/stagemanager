@@ -75,6 +75,8 @@
     </aside>
   </div>
 
+  <%= render "rooms/queue", room: room %>
+
   <div class="media-collections">
     <section class="panel shadow-none" aria-labelledby="slides-title">
       <header class="panel-header d-flex align-items-center justify-content-between gap-2">
@@ -113,9 +115,7 @@
                   data: { inline_edit_target: "input", action: "blur->inline-edit#submit keydown->inline-edit#keydown" } %>
             <% end %>
 
-            <% if asset.video? %>
-              <%= render "rooms/next_media_selector", room: room, asset: asset %>
-            <% end %>
+            <%= render "rooms/queue_button", room: room, asset: asset %>
 
             <div class="media-item-actions">
               <% if asset.video? %>
@@ -182,7 +182,7 @@
                   data: { inline_edit_target: "input", action: "blur->inline-edit#submit keydown->inline-edit#keydown" } %>
             <% end %>
 
-            <%= render "rooms/next_media_selector", room: room, asset: asset %>
+            <%= render "rooms/queue_button", room: room, asset: asset %>
 
             <div class="media-item-actions">
               <%= button_to asset.loop? ? "Repetindo" : "Repetir",

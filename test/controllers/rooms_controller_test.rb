@@ -346,13 +346,14 @@ class RoomsControllerTest < ActionDispatch::IntegrationTest
       headers: { "Accept" => "text/html" }
     assert_redirected_to media_room_path(@room.passcode)
   end
-  test "finished audio displays its configured image only once" do
+  test "finished audio displays the queued image only once" do
     post room_media_assets_url(@room.passcode), params: { media_asset: { files: [
       fixture_file_upload("test_audio.wav", "audio/wav"), fixture_file_upload("test_image.png", "image/png")
     ] } }
     audio = @room.media_assets.audios.order(:id).last
     image = @room.media_assets.slides.order(:id).last
-    audio.update!(next_media_asset: image, loop: false)
+    audio.update!(loop: false)
+    @room.queue_items.create!(media_asset: image, position: 0)
     @room.update!(current_audio_id: audio.id, playback_token: "original")
 
     post media_finished_room_url(@room.passcode), params: { media_asset_id: audio.id, playback_token: "original" }

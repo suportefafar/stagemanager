@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -63,6 +63,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_000001) do
     t.index ["room_id"], name: "index_presentations_on_room_id"
   end
 
+  create_table "queue_items", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.bigint "media_asset_id", null: false
+    t.integer "position", null: false
+    t.bigint "room_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["media_asset_id"], name: "index_queue_items_on_media_asset_id"
+    t.index ["room_id", "position"], name: "index_queue_items_on_room_id_and_position"
+    t.index ["room_id"], name: "index_queue_items_on_room_id"
+  end
+
   create_table "rooms", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.boolean "video_stopped", default: false, null: false
@@ -83,4 +94,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_000001) do
   add_foreign_key "media_assets", "media_assets", column: "next_media_asset_id", on_delete: :nullify
   add_foreign_key "media_assets", "rooms"
   add_foreign_key "presentations", "rooms"
+  add_foreign_key "queue_items", "media_assets", on_delete: :cascade
+  add_foreign_key "queue_items", "rooms"
 end

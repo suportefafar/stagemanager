@@ -1,6 +1,7 @@
 class Room < ApplicationRecord
   has_many :media_assets, dependent: :destroy
   has_many :presentations, dependent: :destroy
+  has_many :queue_items, -> { order(:position, :id) }, dependent: :destroy
 
   validates :passcode, presence: true, uniqueness: true
   after_initialize :set_defaults, unless: :persisted?

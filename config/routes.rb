@@ -16,6 +16,9 @@ Rails.application.routes.draw do
       patch :stop_media
       post :media_finished
     end
+    resources :queue_items, only: [ :create, :destroy ] do
+      patch :move, on: :member
+    end
     resources :media_assets, only: [ :create, :update, :destroy ]
     resources :presentations, only: [ :create, :destroy ]
   end

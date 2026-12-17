@@ -104,6 +104,7 @@ class RoomsController < ApplicationController
 
     @room.reload
     if @room.current_media_asset&.video?
+      @room.current_media_asset.update!(loop: false) if @room.queue_items.exists? && @room.current_media_asset.loop?
       @room.update!(current_audio_id: nil, video_stopped: false, playback_token: SecureRandom.uuid)
       broadcast_audio_update
     end
@@ -123,6 +124,7 @@ class RoomsController < ApplicationController
     case params[:action_type]
     when "play"
       audio = @room.media_assets.audios.find(params[:audio_id])
+      audio.update!(loop: false) if @room.queue_items.exists? && audio.loop?
       @room.update!(current_audio_id: audio.id, video_stopped: true, playback_token: SecureRandom.uuid)
       broadcast_presentation_update
     when "stop"
@@ -149,8 +151,11 @@ class RoomsController < ApplicationController
       active = source && params[:playback_token].to_s == @room.playback_token.to_s && !source.loop? &&
         ((source.media_type == "audio" && @room.current_audio_id == source.id) ||
          (source.media_type == "video" && !@room.video_stopped? && @room.current_media_asset&.id == source.id))
-      target = source&.next_media_asset if active
-      if target && target.room_id == @room.id
+      item = @room.queue_items.first if active
+      target = item&.media_asset
+      if target
+        item.destroy!
+        target.update!(loop: false) if target.loop? && @room.queue_items.exists?
         if target.media_type == "audio"
           @room.update!(current_audio_id: target.id, video_stopped: true, playback_token: SecureRandom.uuid)
         elsif %w[image video].include?(target.media_type)

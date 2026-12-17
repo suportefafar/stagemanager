@@ -1,6 +1,0 @@
-<%= form_with url: room_media_asset_path(room.passcode, asset), method: :patch, class: "mt-2" do |f| %>
-  <%= f.label :next_media_asset_id, "Após terminar", for: "next_media_asset_#{asset.id}", class: "form-label small mb-1" %>
-  <%= f.select :next_media_asset_id,
-      options_for_select([["Não fazer nada", ""]] + room.media_assets.where.not(id: asset.id).order(:title, :id).map { |media| ["#{media.title.presence || media.file.filename} (#{ { 'image' => 'Imagem', 'video' => 'Vídeo', 'audio' => 'Áudio' }[media.media_type] })", media.id] }, asset.next_media_asset_id),
-      {}, id: "next_media_asset_#{asset.id}", name: "media_asset[next_media_asset_id]", class: "form-select form-select-sm", onchange: "this.form.requestSubmit()" %>
-<% end %>

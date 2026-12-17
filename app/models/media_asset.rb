@@ -1,6 +1,7 @@
 class MediaAsset < ApplicationRecord
   belongs_to :room
   belongs_to :next_media_asset, class_name: "MediaAsset", optional: true
+  has_many :queue_items, dependent: :destroy
   has_one_attached :file
 
   validates :file, presence: true
