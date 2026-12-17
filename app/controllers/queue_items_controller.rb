@@ -19,7 +19,7 @@ class QueueItemsController < ApplicationController
         active = @room.current_audio || (@room.current_media_asset unless @room.video_stopped?)
         if active && %w[audio video].include?(active.media_type) && active.loop?
           active.update!(loop: false)
-          updated_playback = active.media_type == "audio" ? "audio_player" : "presentation_display"
+          updated_playback = active
         end
       end
     end
@@ -59,11 +59,9 @@ class QueueItemsController < ApplicationController
     @room = Room.find_by!(passcode: params[:room_passcode])
   end
 
-  def broadcast_updates(playback_target = nil)
+  def broadcast_updates(updated_playback = nil)
     @room.reload
     Turbo::StreamsChannel.broadcast_replace_to("room_#{@room.id}_media", target: "media_panel", partial: "rooms/media_panel", locals: { room: @room })
-    if playback_target
-      Turbo::StreamsChannel.broadcast_replace_to("room_#{@room.id}_presentation", target: playback_target, partial: "rooms/#{playback_target}", locals: { room: @room })
-    end
+    broadcast_loop_update(updated_playback) if updated_playback
   end
 end

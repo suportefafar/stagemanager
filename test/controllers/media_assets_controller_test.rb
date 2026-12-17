@@ -3,6 +3,7 @@ require "test_helper"
 class MediaAssetsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @room = rooms(:one)
+    @room.media_assets.destroy_all
   end
 
   # ── CREATE ──────────────────────────────────────────────────────
@@ -95,6 +96,26 @@ class MediaAssetsControllerTest < ActionDispatch::IntegrationTest
       headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
     assert_response :success
+  end
+
+  test "changing repetition broadcasts an in-place update for the playing audio" do
+    post room_media_assets_url(@room.passcode), params: { media_asset: { files: [
+      fixture_file_upload("test_audio.wav", "audio/wav")
+    ] } }
+    audio = @room.media_assets.audios.order(created_at: :desc).first
+    @room.update!(current_audio_id: audio.id, playback_token: "playing")
+    stream = "room_#{@room.id}_presentation"
+
+    [ false, true ].each do |loop_value|
+      messages = capture_broadcasts(stream) do
+        patch room_media_asset_url(@room.passcode, audio), params: { media_asset: { loop: loop_value } }
+      end
+      assert_equal 1, messages.size
+      assert_match(/action="update_media_loop"/, messages.first)
+      assert_match(/media_id="#{audio.id}"/, messages.first)
+      assert_match(/playback_token="playing"/, messages.first)
+      assert_match(/repeating="#{loop_value}"/, messages.first)
+    end
   end
 
   # ── DESTROY ─────────────────────────────────────────────────────

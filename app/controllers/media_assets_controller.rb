@@ -28,10 +28,10 @@ class MediaAssetsController < ApplicationController
     end
 
     if asset.saved_change_to_loop? && asset.slide? && @room.current_media_asset&.id == asset.id
-      broadcast_presentation_update
+      broadcast_loop_update(asset)
     end
     if asset.saved_change_to_loop? && asset.audio? && @room.current_audio_id == asset.id
-      broadcast_audio_update
+      broadcast_loop_update(asset)
     end
 
     respond_to do |format|

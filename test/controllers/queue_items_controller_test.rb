@@ -3,6 +3,7 @@ require "test_helper"
 class QueueItemsControllerTest < ActionDispatch::IntegrationTest
   setup do
     @room = rooms(:one)
+    @room.media_assets.destroy_all
     post room_media_assets_url(@room.passcode), params: { media_asset: { files: [
       fixture_file_upload("test_audio.wav", "audio/wav"),
       fixture_file_upload("test_audio.wav", "audio/wav"),
