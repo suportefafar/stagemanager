@@ -10,6 +10,16 @@ class QueueItemsControllerTest < ActionDispatch::IntegrationTest
     ] } }
     @audio, @other_audio = @room.media_assets.audios.order(:id).last(2)
     @image = @room.media_assets.slides.order(:id).last
+    @room.update!(current_slide: 3)
+  end
+
+  test "displayed image blocks adding to the queue with a warning" do
+    @room.update!(current_slide: @room.media_assets.slides.pluck(:id).index(@image.id) + 1)
+    assert_no_difference "QueueItem.count" do
+      post room_queue_items_url(@room.passcode), params: { media_asset_id: @audio.id }
+    end
+    assert_redirected_to media_room_path(@room.passcode)
+    assert_match(/imagem está sendo exibida/, flash[:alert])
   end
 
   test "image blocks appending but permits insertion before it" do

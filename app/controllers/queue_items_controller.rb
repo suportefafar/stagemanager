@@ -8,7 +8,9 @@ class QueueItemsController < ApplicationController
     @room.with_lock do
       items = @room.queue_items.includes(:media_asset).to_a
       image_index = items.index { |item| item.media_asset.media_type == "image" }
-      if image_index && (params[:before_image] != "1" || asset.media_type == "image")
+      if @room.current_media_asset&.image?
+        error = "Não é possível adicionar mídias à fila enquanto uma imagem está sendo exibida."
+      elsif image_index && (params[:before_image] != "1" || asset.media_type == "image")
         error = "Há uma imagem na fila. Nenhuma mídia pode ser adicionada depois dela."
       else
         index = image_index || items.length

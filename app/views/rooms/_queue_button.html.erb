@@ -1,9 +1,9 @@
 <div class="media-item-actions">
-  <%= button_to room_queue_items_path(room.passcode), method: :post, params: { media_asset_id: asset.id }, class: "btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1", title: "Adicionar ao fim da fila", data: { turbo: false } do %>
+  <%= button_to room_queue_items_path(room.passcode), method: :post, params: { media_asset_id: asset.id }, class: "btn btn-sm btn-outline-dark d-inline-flex align-items-center gap-1", title: "Adicionar ao fim da fila" do %>
     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h8M18 14v6m-3-3h6"/></svg>
     Adicionar à fila
   <% end %>
   <% if asset.media_type != "image" && room.queue_items.joins(:media_asset).where(media_assets: { media_type: "image" }).exists? %>
-    <%= button_to "Adicionar antes da imagem", room_queue_items_path(room.passcode), method: :post, params: { media_asset_id: asset.id, before_image: "1" }, class: "btn btn-sm btn-outline-dark", data: { turbo: false } %>
+    <%= button_to "Adicionar antes da imagem", room_queue_items_path(room.passcode), method: :post, params: { media_asset_id: asset.id, before_image: "1" }, class: "btn btn-sm btn-outline-dark" %>
   <% end %>
 </div>

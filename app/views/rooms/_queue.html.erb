@@ -12,9 +12,9 @@
         <span class="media-position"><%= index + 1 %></span>
         <span class="media-item-copy"><strong class="media-item-title"><%= asset.title.presence || asset.file.filename %></strong><span class="media-item-type"><%= { "image" => "Imagem", "video" => "Vídeo", "audio" => "Áudio" }[asset.media_type] %></span></span>
         <div class="media-item-actions">
-          <%= button_to "↑", move_room_queue_item_path(room.passcode, item), method: :patch, params: { direction: "up" }, class: "btn btn-sm btn-outline-dark", disabled: index.zero? || asset.media_type == "image", title: "Subir", aria: { label: "Subir #{asset.title.presence || asset.file.filename}" }, data: { turbo: false } %>
-          <%= button_to "↓", move_room_queue_item_path(room.passcode, item), method: :patch, params: { direction: "down" }, class: "btn btn-sm btn-outline-dark", disabled: index == items.size - 1 || items[index + 1].media_asset.media_type == "image", title: "Descer", aria: { label: "Descer #{asset.title.presence || asset.file.filename}" }, data: { turbo: false } %>
-          <%= button_to room_queue_item_path(room.passcode, item), method: :delete, class: "btn btn-sm btn-icon btn-outline-danger", title: "Remover da fila", aria: { label: "Remover #{asset.title.presence || asset.file.filename} da fila" }, data: { turbo: false } do %><%= fafar_icon "trash" %><% end %>
+          <%= button_to "↑", move_room_queue_item_path(room.passcode, item), method: :patch, params: { direction: "up" }, class: "btn btn-sm btn-outline-dark", disabled: index.zero? || asset.media_type == "image", title: "Subir", aria: { label: "Subir #{asset.title.presence || asset.file.filename}" } %>
+          <%= button_to "↓", move_room_queue_item_path(room.passcode, item), method: :patch, params: { direction: "down" }, class: "btn btn-sm btn-outline-dark", disabled: index == items.size - 1 || items[index + 1].media_asset.media_type == "image", title: "Descer", aria: { label: "Descer #{asset.title.presence || asset.file.filename}" } %>
+          <%= button_to room_queue_item_path(room.passcode, item), method: :delete, class: "btn btn-sm btn-icon btn-outline-danger", title: "Remover da fila", aria: { label: "Remover #{asset.title.presence || asset.file.filename} da fila" } do %><%= fafar_icon "trash" %><% end %>
         </div>
       </li>
     <% end %>
