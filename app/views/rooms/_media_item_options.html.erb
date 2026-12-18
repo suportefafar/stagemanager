@@ -2,28 +2,37 @@
 <details class="media-card-options">
   <summary class="btn btn-sm btn-light dropdown-toggle" aria-label="Mais opções para <%= name %>">Mais opções</summary>
   <div class="media-card-option-list">
-    <%= button_to "Adicionar à fila", room_queue_items_path(room.passcode),
+    <%= button_to room_queue_items_path(room.passcode),
         method: :post,
         params: { media_asset_id: asset.id },
-        class: "btn btn-sm btn-light text-start" %>
+        class: "btn btn-sm btn-light text-start" do %>
+      <%= fafar_icon "list-plus", class_name: "me-1" %> Adicionar à fila
+    <% end %>
     <% if !asset.image? && room.queue_items.joins(:media_asset).where(media_assets: { media_type: "image" }).exists? %>
-      <%= button_to "Adicionar antes da imagem", room_queue_items_path(room.passcode),
+      <%= button_to room_queue_items_path(room.passcode),
           method: :post,
           params: { media_asset_id: asset.id, before_image: "1" },
-          class: "btn btn-sm btn-light text-start" %>
+          class: "btn btn-sm btn-light text-start" do %>
+        <%= fafar_icon "list-plus", class_name: "me-1" %> Adicionar antes da imagem
+      <% end %>
     <% end %>
     <% unless asset.image? %>
-      <%= button_to asset.loop? ? "Desativar repetição" : "Ativar repetição",
-          room_media_asset_path(room.passcode, asset),
+      <%= button_to room_media_asset_path(room.passcode, asset),
           method: :patch,
           params: { media_asset: { loop: !asset.loop } },
-          class: "btn btn-sm btn-light text-start" %>
+          class: "btn btn-sm btn-light text-start" do %>
+        <%= fafar_icon "repeat", class_name: "me-1" %> <%= asset.loop? ? "Desativar repetição" : "Ativar repetição" %>
+      <% end %>
     <% end %>
-    <button class="btn btn-sm btn-light text-start" type="button" data-inline-edit-target="trigger" data-action="inline-edit#open">Renomear</button>
-    <%= button_to "Excluir", room_media_asset_path(room.passcode, asset),
+    <button class="btn btn-sm btn-light text-start" type="button" data-inline-edit-target="trigger" data-action="inline-edit#open">
+      <%= fafar_icon "edit", class_name: "me-1" %> Renomear
+    </button>
+    <%= button_to room_media_asset_path(room.passcode, asset),
         method: :delete,
         class: "btn btn-sm btn-light text-danger text-start",
         data: { turbo_confirm: asset.audio? ? "Remover este áudio?" : "Remover este slide?" },
-        aria: { label: "Excluir #{name}" } %>
+        aria: { label: "Excluir #{name}" } do %>
+      <%= fafar_icon "trash", class_name: "me-1" %> Excluir
+    <% end %>
   </div>
 </details>

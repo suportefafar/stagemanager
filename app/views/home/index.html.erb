@@ -32,7 +32,9 @@
           <div class="form-text" id="passcode-help">Se o código ainda não existir, a sala será criada automaticamente.</div>
         </div>
 
-        <%= f.submit "Acessar painel da sala", class: "btn btn-brand btn-lg w-100" %>
+        <%= f.button type: :submit, class: "btn btn-brand btn-lg w-100" do %>
+          <%= fafar_icon "arrow-right", class_name: "me-1" %> Acessar painel da sala
+        <% end %>
       <% end %>
     </div>
 

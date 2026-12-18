@@ -3,7 +3,7 @@ import { createConsumer } from "@rails/actioncable"
 
 export default class extends Controller {
   static values = { room: String, stopUrl: String }
-  static targets = ["status", "progress", "elapsed", "duration", "toggle", "stop"]
+  static targets = ["status", "progress", "elapsed", "duration", "toggle", "stop", "playLabel", "pauseLabel"]
 
   connect() {
     this.consumer = createConsumer()
@@ -23,7 +23,8 @@ export default class extends Controller {
     this.current = data
     this.statusTarget.textContent = data.title || "Mídia em reprodução"
     this.toggleTarget.disabled = this.stopTarget.disabled = false
-    this.toggleTarget.textContent = data.paused ? "Reproduzir" : "Pausar"
+    this.playLabelTarget.classList.toggle("d-none", !data.paused)
+    this.pauseLabelTarget.classList.toggle("d-none", data.paused)
     this.progressTarget.disabled = !(data.duration > 0)
     this.progressTarget.max = data.duration || 0
     if (document.activeElement !== this.progressTarget) this.progressTarget.value = data.time || 0
@@ -36,6 +37,8 @@ export default class extends Controller {
     this.lastUpdate = 0
     this.statusTarget.textContent = "Aguardando a tela de apresentação."
     this.toggleTarget.disabled = this.stopTarget.disabled = this.progressTarget.disabled = true
+    this.playLabelTarget.classList.remove("d-none")
+    this.pauseLabelTarget.classList.add("d-none")
     this.progressTarget.value = 0
     this.elapsedTarget.textContent = this.durationTarget.textContent = "0:00"
   }

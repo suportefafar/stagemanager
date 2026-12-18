@@ -19,8 +19,12 @@
       <div class="form-text" id="message-help">O texto percorre a faixa inferior da tela do cronômetro.</div>
     </div>
     <div class="d-flex flex-wrap gap-2">
-      <%= f.submit "Atualizar recado", class: "btn btn-brand" %>
-      <%= link_to "Limpar recado", update_message_room_path(room.passcode, message: ""), data: { turbo_method: :patch, turbo_confirm: "Limpar o recado da tela?" }, class: "btn btn-outline-danger" %>
+      <%= f.button type: :submit, class: "btn btn-brand" do %>
+        <%= fafar_icon "check", class_name: "me-1" %> Atualizar recado
+      <% end %>
+      <%= link_to update_message_room_path(room.passcode, message: ""), data: { turbo_method: :patch, turbo_confirm: "Limpar o recado da tela?" }, class: "btn btn-outline-danger" do %>
+        <%= fafar_icon "trash", class_name: "me-1" %> Limpar recado
+      <% end %>
     </div>
   <% end %>
 </div>

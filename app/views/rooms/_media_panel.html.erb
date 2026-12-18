@@ -70,7 +70,9 @@
               aria: { describedby: "media-help" } %>
           <div class="form-text" id="media-help">Você pode selecionar vários arquivos de uma vez.</div>
         </div>
-        <%= f.submit "Enviar arquivos", class: "btn btn-brand w-100" %>
+        <%= f.button type: :submit, class: "btn btn-brand w-100" do %>
+          <%= fafar_icon "upload", class_name: "me-1" %> Enviar arquivos
+        <% end %>
       <% end %>
     </aside>
   </div>
@@ -112,11 +114,12 @@
             <% end %>
 
             <div class="media-card-controls">
-              <%= button_to "Exibir",
-                  update_slide_room_path(room.passcode, action_type: "goto", slide_number: index + 1),
+              <%= button_to update_slide_room_path(room.passcode, action_type: "goto", slide_number: index + 1),
                   method: :patch,
                   class: "btn btn-sm btn-brand",
-                  disabled: index + 1 == room.current_slide && !(asset.video? && room.video_stopped?) %>
+                  disabled: index + 1 == room.current_slide && !(asset.video? && room.video_stopped?) do %>
+                <%= fafar_icon "monitor", class_name: "me-1" %> Exibir
+              <% end %>
               <%= render "rooms/media_item_options", room: room, asset: asset %>
             </div>
           </li>
@@ -141,7 +144,7 @@
       <ul class="media-list list-unstyled">
         <% audios.each do |asset| %>
           <li class="media-item <%= 'is-active' if room.current_audio_id == asset.id %>" data-controller="inline-edit">
-            <span class="media-thumb media-thumb--audio" aria-hidden="true"><%= fafar_icon "file" %></span>
+            <span class="media-thumb media-thumb--audio" aria-hidden="true"><%= fafar_icon "music" %></span>
 
             <span class="media-item-copy" data-inline-edit-target="label">
               <strong class="media-item-title" title="<%= asset.title.presence || asset.file.filename %>"><%= asset.title.presence || asset.file.filename %></strong>
@@ -159,12 +162,15 @@
 
             <div class="media-card-controls">
               <% if room.current_audio_id == asset.id %>
-                <%= button_to "Parar", update_audio_room_path(room.passcode, action_type: "stop"), method: :patch, class: "btn btn-sm btn-outline-dark" %>
+                <%= button_to update_audio_room_path(room.passcode, action_type: "stop"), method: :patch, class: "btn btn-sm btn-outline-dark" do %>
+                  <%= fafar_icon "stop", class_name: "me-1" %> Parar
+                <% end %>
               <% else %>
-                <%= button_to "Reproduzir",
-                    update_audio_room_path(room.passcode, action_type: "play", audio_id: asset.id),
+                <%= button_to update_audio_room_path(room.passcode, action_type: "play", audio_id: asset.id),
                     method: :patch,
-                    class: "btn btn-sm btn-brand" %>
+                    class: "btn btn-sm btn-brand" do %>
+                  <%= fafar_icon "play", class_name: "me-1" %> Reproduzir
+                <% end %>
               <% end %>
               <%= render "rooms/media_item_options", room: room, asset: asset %>
             </div>

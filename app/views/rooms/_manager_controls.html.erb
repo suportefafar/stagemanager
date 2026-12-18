@@ -1,15 +1,15 @@
 <div id="manager_controls">
   <div class="timer-actions mb-4" role="group" aria-label="Ações do cronômetro">
     <%= button_to update_timer_room_path(room.passcode, action_type: "start"), method: :patch, class: "btn btn-brand", disabled: room.timer_status == "playing" do %>
-      Iniciar
+      <%= fafar_icon "play", class_name: "me-1" %> Iniciar
     <% end %>
 
     <%= button_to update_timer_room_path(room.passcode, action_type: "pause"), method: :patch, class: "btn btn-outline-dark", disabled: room.timer_status != "playing" do %>
-      Pausar
+      <%= fafar_icon "pause", class_name: "me-1" %> Pausar
     <% end %>
 
     <%= button_to update_timer_room_path(room.passcode, action_type: "stop"), method: :patch, class: "btn btn-outline-danger", data: { turbo_confirm: "Parar e reiniciar o cronômetro?" } do %>
-      Parar e reiniciar
+      <%= fafar_icon "stop", class_name: "me-1" %> Parar e reiniciar
     <% end %>
   </div>
 
@@ -53,6 +53,8 @@
         placeholder: "15:00",
         inputmode: "numeric",
         aria: { describedby: "duration-help" } %>
-    <%= f.submit "Definir duração", class: "btn btn-charcoal" %>
+    <%= f.button type: :submit, class: "btn btn-charcoal" do %>
+      <%= fafar_icon "clock", class_name: "me-1" %> Definir duração
+    <% end %>
   <% end %>
 </div>
