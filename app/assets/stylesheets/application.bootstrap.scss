@@ -409,6 +409,35 @@
   margin-left: auto;
 }
 
+.media-card-controls {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--fafar-space-2);
+  flex: 0 0 100%;
+}
+
+.media-card-options {
+  min-width: 0;
+}
+
+.media-card-options summary {
+  list-style: none;
+}
+
+.media-card-options summary::-webkit-details-marker {
+  display: none;
+}
+
+.media-card-option-list {
+  display: grid;
+  gap: var(--fafar-space-1);
+  margin-top: var(--fafar-space-1);
+}
+
+.media-card-option-list .btn {
+  width: 100%;
+}
+
 .media-item-actions form {
   display: inline-flex;
 }

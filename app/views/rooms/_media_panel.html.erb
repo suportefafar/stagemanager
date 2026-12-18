@@ -102,10 +102,6 @@
               <span class="media-item-type"><%= asset.image? ? "Imagem" : "Vídeo" %><%= " · em repetição" if asset.video? && asset.loop? %></span>
             </span>
 
-            <button class="btn btn-sm btn-icon btn-outline-dark" type="button" title="Renomear" aria-label="Renomear <%= asset.title.presence || asset.file.filename %>" data-inline-edit-target="trigger" data-action="inline-edit#open">
-              <%= fafar_icon "edit" %>
-            </button>
-
             <%= form_with url: room_media_asset_path(room.passcode, asset), method: :patch, class: "media-inline-form d-none", data: { inline_edit_target: "form" } do |f| %>
               <%= f.label :title, "Novo nome", class: "visually-hidden" %>
               <%= f.text_field :title,
@@ -115,30 +111,13 @@
                   data: { inline_edit_target: "input", action: "blur->inline-edit#submit keydown->inline-edit#keydown" } %>
             <% end %>
 
-            <%= render "rooms/queue_button", room: room, asset: asset %>
-
-            <div class="media-item-actions">
-              <% if asset.video? %>
-                <%= button_to asset.loop? ? "Repetindo" : "Repetir",
-                    room_media_asset_path(room.passcode, asset),
-                    method: :patch,
-                    params: { media_asset: { loop: !asset.loop } },
-                    class: "btn btn-sm #{asset.loop? ? 'btn-charcoal' : 'btn-outline-dark'}",
-                    title: asset.loop? ? "Desativar repetição" : "Ativar repetição" %>
-              <% end %>
+            <div class="media-card-controls">
               <%= button_to "Exibir",
                   update_slide_room_path(room.passcode, action_type: "goto", slide_number: index + 1),
                   method: :patch,
-                  class: "btn btn-sm #{index + 1 == room.current_slide ? 'btn-brand' : 'btn-outline-primary'}",
+                  class: "btn btn-sm btn-brand",
                   disabled: index + 1 == room.current_slide && !(asset.video? && room.video_stopped?) %>
-              <%= button_to room_media_asset_path(room.passcode, asset),
-                  method: :delete,
-                  class: "btn btn-sm btn-icon btn-outline-danger",
-                  data: { turbo_confirm: "Remover este slide?" },
-                  title: "Excluir",
-                  aria: { label: "Excluir #{asset.title.presence || asset.file.filename}" } do %>
-                <%= fafar_icon "trash" %>
-              <% end %>
+              <%= render "rooms/media_item_options", room: room, asset: asset %>
             </div>
           </li>
         <% end %>
@@ -169,10 +148,6 @@
               <span class="media-item-type">Áudio<%= " · em repetição" if asset.loop? %></span>
             </span>
 
-            <button class="btn btn-sm btn-icon btn-outline-dark" type="button" title="Renomear" aria-label="Renomear <%= asset.title.presence || asset.file.filename %>" data-inline-edit-target="trigger" data-action="inline-edit#open">
-              <%= fafar_icon "edit" %>
-            </button>
-
             <%= form_with url: room_media_asset_path(room.passcode, asset), method: :patch, class: "media-inline-form d-none", data: { inline_edit_target: "form" } do |f| %>
               <%= f.label :title, "Novo nome", class: "visually-hidden" %>
               <%= f.text_field :title,
@@ -182,33 +157,16 @@
                   data: { inline_edit_target: "input", action: "blur->inline-edit#submit keydown->inline-edit#keydown" } %>
             <% end %>
 
-            <%= render "rooms/queue_button", room: room, asset: asset %>
-
-            <div class="media-item-actions">
-              <%= button_to asset.loop? ? "Repetindo" : "Repetir",
-                  room_media_asset_path(room.passcode, asset),
-                  method: :patch,
-                  params: { media_asset: { loop: !asset.loop } },
-                  class: "btn btn-sm #{asset.loop? ? 'btn-charcoal' : 'btn-outline-dark'}",
-                  title: asset.loop? ? "Desativar repetição" : "Ativar repetição" %>
-
+            <div class="media-card-controls">
               <% if room.current_audio_id == asset.id %>
-                <%= button_to "Parar", update_audio_room_path(room.passcode, action_type: "stop"), method: :patch, class: "btn btn-sm btn-outline-danger" %>
+                <%= button_to "Parar", update_audio_room_path(room.passcode, action_type: "stop"), method: :patch, class: "btn btn-sm btn-outline-dark" %>
               <% else %>
                 <%= button_to "Reproduzir",
                     update_audio_room_path(room.passcode, action_type: "play", audio_id: asset.id),
                     method: :patch,
-                    class: "btn btn-sm btn-outline-primary" %>
+                    class: "btn btn-sm btn-brand" %>
               <% end %>
-
-              <%= button_to room_media_asset_path(room.passcode, asset),
-                  method: :delete,
-                  class: "btn btn-sm btn-icon btn-outline-danger",
-                  data: { turbo_confirm: "Remover este áudio?" },
-                  title: "Excluir",
-                  aria: { label: "Excluir #{asset.title.presence || asset.file.filename}" } do %>
-                <%= fafar_icon "trash" %>
-              <% end %>
+              <%= render "rooms/media_item_options", room: room, asset: asset %>
             </div>
           </li>
         <% end %>
